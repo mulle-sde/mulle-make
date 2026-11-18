@@ -684,6 +684,14 @@ ${C_INFO}Set DEFINITION_TOOLCHAIN or DEFINITION_TOOLCHAIN_CMAKE, or ensure mulle
       make::plugin::cmake::r_cmakeflags_add_flag "${cmakeflags}" "CMAKE_CXX_COMPILER_FORCED" "ON"
       cmakeflags="${RVAL}"
 
+      # With a forced compiler CMake has no implicit link directories, so
+      # find_library would miss system libraries like m or asound. In this
+      # compile-only phase, refer to OS libraries by name instead.
+      make::plugin::cmake::r_cmakeflags_add_flag "${cmakeflags}" "COLLECT_OS_SPECIFIC_LIBRARIES_AS_NAMES" "ON"
+      cmakeflags="${RVAL}"
+      make::plugin::cmake::r_cmakeflags_add_flag "${cmakeflags}" "COLLECT_ALL_LOAD_OS_SPECIFIC_LIBRARIES_AS_NAMES" "ON"
+      cmakeflags="${RVAL}"
+
       # append -fsyntax-only to compile flags
       # cmake always adds -c (compile to object file) inside its build rules.
       # With -fsyntax-only no object file is produced, making -c unused.
@@ -1054,6 +1062,10 @@ ${C_INFO}Set DEFINITION_TOOLCHAIN or DEFINITION_TOOLCHAIN_CMAKE, or ensure mulle
       if [ -z "${OPTION_PHASE}" ]
       then
          local oldphase
+         local cmake_cache
+         local force_reconfigure='NO'
+
+         cmake_cache="${kitchendir}/CMakeCache.txt"
 
          oldphase="`rexekutor grep -E -v '^#' "${kitchendir}/.phase" 2> /dev/null `"
          if [ -z "${oldphase}" ]
@@ -1065,7 +1077,28 @@ ${C_INFO}Set DEFINITION_TOOLCHAIN or DEFINITION_TOOLCHAIN_CMAKE, or ensure mulle
             remove_file_if_present "${kitchendir}/CMakeCache.txt"
          fi
 
-         if [ "${run}" = 'DEFAULT' ]
+         if [ "${OPTION_SYNTAX_CHECK}" = 'YES' ]
+         then
+            if [ -f "${cmake_cache}" ] && \
+               ! grep -q '^MULLE_MAKE_PHASE:.*=COMPILE' "${cmake_cache}"
+            then
+               force_reconfigure='YES'
+            fi
+         else
+            if [ -f "${cmake_cache}" ] && \
+               { grep -q '^MULLE_MAKE_PHASE:.*=COMPILE' "${cmake_cache}" || \
+                 grep -q '^CMAKE_C_FLAGS:STRING=.*-fsyntax-only' "${cmake_cache}" || \
+                 grep -q '^CMAKE_CXX_FLAGS:STRING=.*-fsyntax-only' "${cmake_cache}"; }
+            then
+               remove_file_if_present "${cmake_cache}"
+               force_reconfigure='YES'
+            fi
+         fi
+
+         if [ "${force_reconfigure}" = 'YES' ]
+         then
+            run='YES'
+         elif [ "${run}" = 'DEFAULT' ]
          then
             run='YES'
             if make::plugin::cmake::r_makefile "${absbuilddir}"
