@@ -1,10 +1,6 @@
 ### 3.1.2
 
-* fix for cmake --install
-
-
-
-* Fix error message suggesting the wrong `mulle-sde environment` option (`--append` instead of `--concat`) when enabling a build script
+Various small improvements
 
 ### 3.1.1
 
