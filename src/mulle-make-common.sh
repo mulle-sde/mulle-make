@@ -1297,7 +1297,7 @@ make::common::r_find_nearest_matching_pattern()
    #
    # don't go too deep in search
    # error redirection on find to squelch broken symbolic links like
-   # find: ‘/home/src/srcM/mulle-cloud/mnt/Assets’: Datei oder Verzeichnis nicht gefunden
+   # find: ‘~/mulle-cloud/mnt/Assets’: Datei oder Verzeichnis nicht gefunden
    #
    local entries
 

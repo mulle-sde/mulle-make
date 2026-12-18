@@ -147,7 +147,7 @@ mulle-make install [options] [src] [dst]
 
 Builds the project in `src`, installs results to `dst` (default `/tmp`). If
 `--prefix` is given, do not also pass `dst`. Example:
-`mulle-make install "/home/nat/src/mulle-buffer" /tmp/usr`.
+`mulle-make install "$HOME/src/mulle-buffer" /tmp/usr`.
 Shares the full build-options list of `project`, plus `--prefix`.
 
 ### 3.5. `list` — resolve definitions without building
